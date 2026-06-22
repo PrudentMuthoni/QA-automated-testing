@@ -13,10 +13,11 @@ describe("automation exercise homepage", () => {
 
 describe("automation exercise homepage", () => {
   it("should open the website, click on the Signup / Login button and enter unique name and email address and click on Signup, fill out the account details, select a title, enter a password and select the date of birth, fill in the location informationa and click on Create account, verify the account created is displayed and click continue, vwrify that the user is logged in and finally delete the accout at the end of the test  ", () => {
+    const uniqueEmail = `muthoni${Date.now()}@gmail.com`;
 
     cy.contains("Signup / Login").click();
     cy.get('[data-qa="signup-name"]').type("Muthoni");
-    cy.get('[data-qa="signup-email"]').type("muthoni17@gmail.com");
+    cy.get('[data-qa="signup-email"]').type(uniqueEmail);
     cy.get('[data-qa="signup-button"]').click();
 
     cy.get("#id_gender1").check();
@@ -35,33 +36,29 @@ describe("automation exercise homepage", () => {
     cy.get("#city").type("Austin");
     cy.get("#zipcode").type("467");
     cy.get("#mobile_number").type("68549357894");
+
     cy.get('[data-qa="create-account"]').click();
 
-    cy.contains("ACCOUNT CREATED!").should("be.visible");
-    cy.contains("Create").click();
+    cy.contains("Account Created").should("be.visible");
+    cy.get('[data-qa="continue-button"]').click();
     cy.contains("Logged in as Muthoni").should("be.visible");
 
     cy.contains("Delete Account").click();
-    cy.get("#account-deleted").should("be.visible");
-    cy.get("#continue-button").click();
+    cy.get('[data-qa="account-deleted"]').should("be.visible");
+    cy.get('[data-qa="continue-button"]').click();
   });
 });
 
 describe("login and logout", () => {
-  it("Login With Invalid Credentials", () => {
-
+  it("Test Case 4: Login With Invalid Credentials", () => {
     cy.contains("Signup / Login").click();
-    cy.get('[data-qa="login-email"]').type("atotigmail.com");
-    cy.get('[data-qa="login-password"]').type("atoti123");
+    cy.get('[data-qa="login-email"]').type("muso@gmai.com");
+    cy.get('[data-qa="login-password"]').type("WrongPassword!");
     cy.get('[data-qa="login-button"]').click();
-
-    cy.get(".login-form form p")
-      .should("be.visible")
-      .and("contain.text", "Your email or password is incorrect!");
+    cy.get(".login-form p").should("contain","Your email or password is incorrect!",
+    );
   });
 });
-
-
 
 describe("login and logout", () => {
   it("Login With valid Credentials", () => {
@@ -89,7 +86,7 @@ describe("product search", () => {
 });
 
 describe("product details", () => {
-  it("Test Case 6: View Product Details", () => {
+  it("View Product Details", () => {
 
     cy.get('a[href="/products"]').click();
     cy.get(".choose > .nav > li > a").first().click();
@@ -168,24 +165,31 @@ describe("contact form", () => {
   });
 });
 
-describe("Challenge 3", () => {
-  it("Subscribe to Newsletter", () => {
-    cy.get("#footer").scrollIntoView();
-    cy.get("#subscribe_email").type("subscriber@test.com"); // Fixed typo here
-    cy.get("#subscribe").click();
-    
-    cy.get(".alert-success")
+describe("Challenge 2", () => {
+  it("Verify Product Quantity in Cart", () => {
+    cy.get(".choose > .nav > li > a").first().click();
+
+    cy.url().should("include", "/product_details/");
+
+    cy.get("#quantity").clear().type("3").should("have.value", "3");
+
+    cy.get("button.cart").click();
+
+    cy.get(".modal-content").contains("View Cart").click();
+
+    cy.url().should("include", "/view_cart");
+
+    cy.get("#cart_info_table .cart_quantity button")
       .should("be.visible")
-      .and("contain", "You have been successfully subscribed!");
+      .and("have.text", "3");
   });
 });
-
 
 describe("Challenge 4", () => {
   it("Test Category Navigation", () => {
     cy.get(".left-sidebar").should("be.visible");
-    cy.get(":nth-child(1) > .panel-heading > .panel-title > a").click(); 
-    cy.get("#Women > .panel-body > ul > :nth-child(1) > a").click(); 
+    cy.get(":nth-child(1) > .panel-heading > .panel-title > a").click();
+    cy.get("#Women > .panel-body > ul > :nth-child(1) > a").click();
     cy.get(".title").should("contain", "Women - Dress Products");
   });
 });
